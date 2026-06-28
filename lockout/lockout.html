@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Content Guard - Locked</title>
+  <link rel="stylesheet" href="../styles/common.css">
+  <style>
+    body {
+      background: #0a0a0a;
+      user-select: none;
+    }
+
+    .lockout-container {
+      text-align: center;
+      max-width: 480px;
+    }
+
+    .lock-icon {
+      width: 100px;
+      height: 100px;
+      background: linear-gradient(135deg, #ef4444, #991b1b);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      margin: 0 auto 24px;
+      box-shadow: 0 0 40px rgba(239, 68, 68, 0.3);
+      animation: pulse 2s infinite;
+    }
+
+    .lockout-title {
+      font-size: 2rem;
+      color: #ef4444;
+      margin-bottom: 12px;
+    }
+
+    .lockout-message {
+      color: #94a3b8;
+      font-size: 1rem;
+      line-height: 1.7;
+      margin-bottom: 32px;
+    }
+
+    .timer {
+      font-size: 5rem;
+      color: #ef4444;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 0 30px rgba(239, 68, 68, 0.4);
+      margin: 16px 0;
+    }
+
+    .timer-label {
+      color: #64748b;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+
+    .motivation-text {
+      margin-top: 40px;
+      padding: 20px;
+      background: rgba(99, 102, 241, 0.08);
+      border: 1px solid rgba(99, 102, 241, 0.2);
+      border-radius: 12px;
+      color: #a5b4fc;
+      font-style: italic;
+      line-height: 1.6;
+    }
+
+    .expired-msg {
+      display: none;
+      margin-top: 24px;
+    }
+  </style>
+</head>
+<body>
+  <div class="lockout-container">
+    <div class="lock-icon">&#x1F512;</div>
+    <h1 class="lockout-title">Browsing Locked</h1>
+    <p class="lockout-message">
+      You failed the puzzle challenge. All browsing has been temporarily frozen
+      to give you time to reflect and make better choices.
+    </p>
+
+    <div class="timer-label">Time Remaining</div>
+    <div class="timer" id="countdown">--:--</div>
+
+    <div class="motivation-text" id="motivation"></div>
+
+    <div class="expired-msg" id="expiredMsg">
+      <p style="color: #22c55e; font-size: 1.1rem; font-weight: 600;">
+        Lockout period has ended. You can browse again.
+      </p>
+      <button class="btn btn-primary btn-block" onclick="window.location.href='https://www.google.com'" style="margin-top: 16px;">
+        Continue Browsing
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const motivationalQuotes = [
+      "The secret of getting ahead is getting started. Use this time to think about what truly matters to you.",
+      "Every moment is a fresh beginning. When this timer ends, choose a path that makes you proud.",
+      "You are braver than you believe, stronger than you seem, and smarter than you think.",
+      "The only person you are destined to become is the person you decide to be.",
+      "Discipline is choosing between what you want now and what you want most.",
+      "Your future is created by what you do today, not tomorrow.",
+      "It's not about being perfect. It's about making better choices, one at a time.",
+      "The strongest people are those who win battles we know nothing about."
+    ];
+
+    document.getElementById('motivation').textContent =
+      motivationalQuotes[Math.floor(Math.random() * motivationalQuotes.length)];
+
+    // Prevent navigation
+    window.addEventListener('beforeunload', (e) => {
+      e.preventDefault();
+      e.returnValue = "";
+    });
+
+    // Prevent keyboard shortcuts
+    document.addEventListener('keydown', (e) => {
+      if (e.ctrlKey || e.altKey || e.metaKey) {
+        e.preventDefault();
+      }
+
+      if (e.key === 'F5' || e.key === 'Escape') {
+        e.preventDefault();
+      }
+    });
+
+    // Prevent right-click
+    document.addEventListener('contextmenu', (e) => e.preventDefault());
+
+    async function updateTimer() {
+      try {
+        const response = await chrome.runtime.sendMessage({ type: 'CHECK_LOCKOUT' });
+
+        if (!response.isLockedOut) {
+          document.getElementById('countdown').textContent = '00:00';
+          document.getElementById('expiredMsg').style.display = 'block';
+          return;
+        }
+
+        const remaining = response.remaining;
+        const minutes = Math.floor(remaining / 60000);
+        const seconds = Math.floor((remaining % 60000) / 1000);
+        document.getElementById('countdown').textContent =
+          `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+
+        setTimeout(updateTimer, 1000);
+      } catch (err) {
+        // Extension context may have been invalidated - retry
+        setTimeout(updateTimer, 5000);
+      }
+    }
+
+    updateTimer();
+  </script>
+</body>
+</html>

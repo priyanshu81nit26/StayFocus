@@ -1,0 +1,20 @@
+node_modules/
+.turbo/
+dist/
+coverage/
+
+# Android / Gradle generated output
+.gradle/
+**/build/
+!build-demo/
+!build-full/
+
+# Local photo archive; keep outside Git or use Git LFS if it must be versioned.
+photoscollection/
+
+# Local environment and OS files
+.env
+.env.*
+*.local
+.DS_Store
+Thumbs.db

@@ -1,0 +1,17 @@
+{
+  "name": "learngate",
+  "version": "1.0.0",
+  "private": true,
+  "description": "LearnGate - Learn to Earn your Screen Time",
+  "scripts": {
+    "dev:dashboard": "pnpm --filter @learngate/dashboard dev",
+    "dev:functions": "pnpm --filter @learngate/functions dev",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "clean": "turbo run clean"
+  },
+  "devDependencies": {
+    "turbo": "^2.0.0",
+    "typescript": "^5.5.0"
+  }
+}

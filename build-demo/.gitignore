@@ -1,0 +1,20 @@
+# Android build output
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+
+# Firebase Android config downloaded from Firebase Console.
+# Keep this local; it identifies your Firebase app/project.
+android/app/google-services.json
+
+# Firebase Functions generated output and dependencies
+firebase/functions/node_modules/
+firebase/functions/lib/
+
+# Firebase local state
+firebase/.firebase/
+firebase/.firebaserc
+firebase/firebase-debug.log
+firebase/firestore-debug.log
+firebase/ui-debug.log

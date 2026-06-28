@@ -1,0 +1,155 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String         @id @default(cuid())
+  email        String         @unique
+  passwordHash String         @map("password_hash")
+  name         String
+  role         String         @default("parent")
+  plan         String         @default("free")
+  timezone     String         @default("UTC")
+  createdAt    DateTime       @default(now()) @map("created_at")
+  updatedAt    DateTime       @updatedAt @map("updated_at")
+
+  refreshTokens RefreshToken[]
+  children      Child[]
+  devices       Device[]
+
+  @@map("users")
+}
+
+model RefreshToken {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  tokenHash String   @unique @map("token_hash")
+  expiresAt DateTime @map("expires_at")
+  revoked   Boolean  @default(false)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("refresh_tokens")
+}
+
+model Child {
+  id              String   @id @default(cuid())
+  parentId        String   @map("parent_id")
+  name            String
+  age             Int
+  difficultyLevel Float    @default(3.0) @map("difficulty_level")
+  streakCount     Int      @default(0) @map("streak_count")
+  longestStreak   Int      @default(0) @map("longest_streak")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  parent     User       @relation(fields: [parentId], references: [id], onDelete: Cascade)
+  devices    Device[]
+  activities Activity[]
+
+  @@index([parentId])
+  @@map("children")
+}
+
+model Device {
+  id          String   @id @default(cuid())
+  childId     String   @map("child_id")
+  parentId    String   @map("parent_id")
+  model       String
+  osVersion   String   @map("os_version")
+  appVersion  String   @map("app_version")
+  fcmToken    String?  @map("fcm_token")
+  status      String   @default("online")
+  lastSeenAt  DateTime @default(now()) @map("last_seen_at")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  child      Child         @relation(fields: [childId], references: [id], onDelete: Cascade)
+  parent     User          @relation(fields: [parentId], references: [id], onDelete: Cascade)
+  config     DeviceConfig?
+  activities Activity[]
+
+  @@index([childId])
+  @@index([parentId])
+  @@map("devices")
+}
+
+model DeviceConfig {
+  id              String   @id @default(cuid())
+  deviceId        String   @unique @map("device_id")
+  blockedApps     String[] @map("blocked_apps")
+  challengeCount  Int      @default(3) @map("challenge_count")
+  subjects        String[] @default(["math"])
+  difficulty      Int      @default(3)
+  sessionDuration Int      @default(15) @map("session_duration_min")
+  lockoutDuration Int      @default(30) @map("lockout_duration_min")
+  version         Int      @default(1)
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  device Device @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+
+  @@map("device_configs")
+}
+
+model Challenge {
+  id         String   @id @default(cuid())
+  subject    String
+  difficulty Int
+  question   String
+  answer     String
+  options    String[]
+  inputType  String   @map("input_type")
+  hints      String[] @default([])
+  active     Boolean  @default(true)
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@index([subject, difficulty])
+  @@map("challenges")
+}
+
+model ChallengeSession {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  answers   Json
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("challenge_sessions")
+}
+
+model PairingCode {
+  code      String   @id
+  parentId  String   @map("parent_id")
+  childId   String   @map("child_id")
+  used      Boolean  @default(false)
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([expiresAt])
+  @@map("pairing_codes")
+}
+
+model Activity {
+  id        String   @id @default(cuid())
+  childId   String   @map("child_id")
+  deviceId  String   @map("device_id")
+  type      String
+  data      Json     @default("{}")
+  timestamp DateTime
+  createdAt DateTime @default(now()) @map("created_at")
+
+  child  Child  @relation(fields: [childId], references: [id], onDelete: Cascade)
+  device Device @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+
+  @@index([childId, timestamp])
+  @@index([childId, type])
+  @@map("activities")
+}

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Content Guard - Challenge</title>
+  <link rel="stylesheet" href="../styles/common.css">
+</head>
+<body>
+  <div class="container">
+    <!-- Phase indicator -->
+    <div class="steps" id="stepsIndicator">
+      <div class="step" data-step="0"></div>
+      <div class="step" data-step="1"></div>
+      <div class="step" data-step="2"></div>
+      <div class="step" data-step="3"></div>
+      <div class="step" data-step="4"></div>
+      <div class="step" data-step="5"></div>
+    </div>
+
+    <!-- Puzzle Phase -->
+    <div id="puzzlePhase">
+      <div class="header-icon">&#x1F9E9;</div>
+      <h1>Solve the Puzzle</h1>
+      <p id="puzzleCounter">Puzzle 1 of 3 - Solve all to continue</p>
+
+      <div class="puzzle-box">
+        <p class="puzzle-question" id="puzzleQuestion"></p>
+        <input type="text" id="puzzleAnswer" class="puzzle-input" placeholder="?" autocomplete="off">
+      </div>
+
+      <div id="puzzleStatus" class="status-msg"></div>
+
+      <button class="btn btn-primary btn-block" id="submitPuzzle">Submit Answer</button>
+    </div>
+
+    <!-- Confirmation Phase -->
+    <div id="confirmPhase" style="display:none;">
+      <div class="header-icon" style="background: linear-gradient(135deg, #f59e0b, #d97706);">&#x26A0;</div>
+      <h1>Are You Sure?</h1>
+      <p id="confirmCounter">Question 1 of 3</p>
+
+      <div class="confirm-box">
+        <p class="confirm-question" id="confirmQuestion"></p>
+        <div class="confirm-buttons">
+          <button class="btn btn-outline" id="confirmNo">No, go back</button>
+          <button class="btn btn-danger" id="confirmYes">Yes, continue</button>
+        </div>
+      </div>
+
+      <p style="font-size: 0.85rem; text-align:center; color: var(--text-muted);">
+        Think carefully. This choice matters.
+      </p>
+    </div>
+
+    <!-- Success Phase -->
+    <div id="successPhase" style="display:none;">
+      <div class="header-icon" style="background: linear-gradient(135deg, #22c55e, #16a34a);">&#x2709;</div>
+      <h1>Access Granted</h1>
+      <p>You have a <strong>10-minute pass</strong> to access this site. After that, you'll need to solve puzzles again.</p>
+      <button class="btn btn-success btn-block" id="proceedBtn">Proceed to Site</button>
+    </div>
+
+    <!-- Turned Back Phase -->
+    <div id="turnedBackPhase" style="display:none;">
+      <div class="header-icon" style="background: linear-gradient(135deg, #22c55e, #16a34a);">&#x1F4AA;</div>
+      <h1>Great choice!</h1>
+      <p>You chose to walk away. That takes real strength. You're building a healthier future for yourself.</p>
+      <button class="btn btn-primary btn-block" id="goHomeBtn">Go to Google</button>
+    </div>
+  </div>
+
+  <script src="challenge.js"></script>
+</body>
+</html>

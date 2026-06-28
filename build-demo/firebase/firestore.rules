@@ -1,0 +1,92 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // --- Users: only owner can read/write their own document ---
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId);
+      allow update: if isOwner(userId);
+      allow delete: if false;
+    }
+
+    // --- Children: only parent who created the child ---
+    match /children/{childId} {
+      allow read: if isAuthenticated() && resource.data.parentId == request.auth.uid;
+      allow create: if isAuthenticated() && request.resource.data.parentId == request.auth.uid;
+      allow update: if isAuthenticated()
+        && resource.data.parentId == request.auth.uid
+        && request.resource.data.parentId == request.auth.uid;
+      allow delete: if false;
+    }
+
+    // --- Devices: parent ownership enforced, create requires parentId match ---
+    match /devices/{deviceId} {
+      allow read: if isAuthenticated() && resource.data.parentId == request.auth.uid;
+      allow create: if isAuthenticated() && request.resource.data.parentId == request.auth.uid;
+      allow update: if isAuthenticated()
+        && resource.data.parentId == request.auth.uid
+        && request.resource.data.parentId == request.auth.uid;
+      allow delete: if isAuthenticated() && resource.data.parentId == request.auth.uid;
+    }
+
+    // --- Device configs: only parent who owns the linked device ---
+    // Reads allowed for authenticated users whose uid matches the parent device
+    // Writes restricted to Cloud Functions (admin SDK bypasses rules)
+    match /deviceConfigs/{deviceId} {
+      allow read: if isAuthenticated()
+        && exists(/databases/$(database)/documents/devices/$(deviceId))
+        && get(/databases/$(database)/documents/devices/$(deviceId)).data.parentId == request.auth.uid;
+      allow write: if false;
+    }
+
+    // --- Activities: only parent of the child can read; create only via Cloud Functions ---
+    match /activities/{activityId} {
+      allow read: if isAuthenticated()
+        && resource.data.userId == request.auth.uid;
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    // --- Challenge bank: read-only for authenticated users, write only via admin ---
+    match /challenges/{challengeId} {
+      allow read: if isAuthenticated();
+      allow write: if false;
+    }
+
+    // --- Challenge sessions: only the session owner can read, never client-writable ---
+    match /challengeSessions/{sessionId} {
+      allow read: if isAuthenticated() && resource.data.userId == request.auth.uid;
+      allow write: if false;
+    }
+
+    // --- Pairing codes: parent-owned create, scoped read, restricted update ---
+    match /pairingCodes/{codeId} {
+      allow read: if isAuthenticated() && resource.data.parentId == request.auth.uid;
+      allow create: if isAuthenticated() && request.resource.data.parentId == request.auth.uid;
+      allow update: if isAuthenticated()
+        && resource.data.parentId == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["used"]);
+      allow delete: if false;
+    }
+
+    // --- Leaderboard: readable by all authenticated users, writable only via Cloud Functions ---
+    match /leaderboard/{entryId} {
+      allow read: if isAuthenticated();
+      allow write: if false;
+    }
+
+    // --- Catch-all: deny everything not explicitly allowed ---
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

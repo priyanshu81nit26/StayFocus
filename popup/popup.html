@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Content Guard</title>
+  <link rel="stylesheet" href="../styles/common.css">
+  <style>
+    body {
+      width: 400px;
+      min-height: 500px;
+      padding: 0;
+      align-items: flex-start;
+    }
+
+    .popup-container {
+      width: 100%;
+      padding: 20px;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-logo {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      flex-shrink: 0;
+    }
+
+    .header-text h1 {
+      font-size: 1.1rem;
+      margin: 0;
+    }
+
+    .header-text p {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    .status-banner {
+      padding: 10px 14px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .status-banner.active {
+      background: rgba(34, 197, 94, 0.1);
+      color: var(--success);
+      border: 1px solid rgba(34, 197, 94, 0.2);
+    }
+
+    .status-banner.locked {
+      background: rgba(239, 68, 68, 0.1);
+      color: var(--danger);
+      border: 1px solid rgba(239, 68, 68, 0.2);
+    }
+
+    .section-title {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+
+    .tab-bar {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 16px;
+      background: var(--bg);
+      border-radius: 8px;
+      padding: 4px;
+    }
+
+    .tab {
+      flex: 1;
+      padding: 8px;
+      text-align: center;
+      border: none;
+      background: none;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      border-radius: 6px;
+      transition: all 0.2s;
+    }
+
+    .tab.active {
+      background: var(--primary);
+      color: white;
+    }
+
+    .tab:hover:not(.active) {
+      color: var(--text);
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .stat-card {
+      background: var(--bg);
+      border-radius: 8px;
+      padding: 12px;
+      text-align: center;
+      border: 1px solid var(--border);
+    }
+
+    .stat-card .number {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--primary-light);
+    }
+
+    .stat-card .label {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-top: 4px;
+    }
+
+    .info-box {
+      background: rgba(99, 102, 241, 0.08);
+      border: 1px solid rgba(99, 102, 241, 0.2);
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 0.82rem;
+      color: var(--primary-light);
+      line-height: 1.5;
+      margin-top: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="popup-container">
+    <!-- Header -->
+    <div class="header">
+      <div class="header-logo">&#x1F6E1;&#xFE0F;</div>
+      <div class="header-text">
+        <h1>Content Guard</h1>
+        <p>Protecting young minds</p>
+      </div>
+    </div>
+
+    <!-- Status Banner -->
+    <div class="status-banner active" id="statusBanner">
+      <span>&#x1F7E2;</span>
+      <span id="statusText">Protection Active</span>
+    </div>
+
+    <!-- Tab Bar -->
+    <div class="tab-bar">
+      <button class="tab active" data-tab="sites">Sites</button>
+      <button class="tab" data-tab="stats">Stats</button>
+      <button class="tab" data-tab="about">About</button>
+    </div>
+
+    <!-- Sites Tab -->
+    <div class="tab-content active" id="tab-sites">
+      <div class="section-title">Add Blocked Site</div>
+      <div class="add-site-form">
+        <input type="text" id="newSiteInput" placeholder="e.g., example.com">
+        <button class="btn btn-primary" id="addSiteBtn">Add</button>
+      </div>
+
+      <div id="siteStatus" class="status-msg"></div>
+
+      <div class="section-title">Blocked Sites (<span id="siteCount">0</span>)</div>
+      <ul class="site-list" id="siteList"></ul>
+
+      <div class="empty-state" id="emptyState" style="display:none;">
+        <div class="icon">&#x1F4DD;</div>
+        <p>No sites blocked yet.<br>Add sites above to start protecting.</p>
+      </div>
+
+      <div class="info-box">
+        &#x2139;&#xFE0F; Sites can only be removed after <strong>30 days</strong> from when they were added. This prevents impulsive removal.
+      </div>
+    </div>
+
+    <!-- Stats Tab -->
+    <div class="tab-content" id="tab-stats">
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="number" id="statBlocked">0</div>
+          <div class="label">Sites Blocked</div>
+        </div>
+        <div class="stat-card">
+          <div class="number" id="statFailed">0</div>
+          <div class="label">Failed Attempts</div>
+        </div>
+      </div>
+
+      <div class="info-box">
+        Failed attempts reset after a successful challenge. Too many failed attempts trigger a 30-minute browsing lockout.
+      </div>
+    </div>
+
+    <!-- About Tab -->
+    <div class="tab-content" id="tab-about">
+      <div style="margin-bottom: 12px;">How It Works</div>
+      <p style="font-size: 0.85rem;">
+        <strong>1. Block Sites</strong> - Add websites you want to restrict access to.<br><br>
+        <strong>2. Puzzle Gate</strong> - When someone tries to visit a blocked site, they must solve 3 math puzzles.<br><br>
+        <strong>3. Confirmation</strong> - After solving puzzles, 3 reflection questions ask "do you really want to do this?"<br><br>
+        <strong>4. Lockout</strong> - Fail the puzzles? All browsing is frozen for 30 minutes.<br><br>
+        <strong>5. Cooldown</strong> - Sites can only be removed from the block list after 30 days.
+      </p>
+
+      <div class="info-box" style="margin-top: 14px;">
+        <strong>Incognito Protection:</strong> Enable this extension in Incognito mode (Chrome Settings &rarr; Extensions &rarr; Content Guard &rarr; Allow in Incognito) for full protection.
+      </div>
+
+      <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 16px; text-align: center;">
+        Content Guard v1.0.0 - Made with &hearts; to protect young minds
+      </p>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
